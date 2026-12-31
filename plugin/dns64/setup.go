@@ -90,8 +90,9 @@ func parsePrefix(c *caddy.Controller, addr string) (*net.IPNet, error) {
 		return nil, c.Errf("invalid prefix length %q", pref)
 	}
 
-	if n == 96 && pref.IP[8] != 0 {
-		return nil, c.Errf("invalid prefix %q: bits 64-71 must be zero", pref)
+	// RFC 6052 section 2.2: the reserved octet (byte 8) must be zero.
+	if pref.IP.To16()[8] != 0 {
+		return nil, c.Errf("invalid prefix %q: reserved octet (byte 8) must be zero", pref)
 	}
 	return pref, nil
 }
